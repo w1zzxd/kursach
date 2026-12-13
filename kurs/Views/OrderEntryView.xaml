@@ -1,0 +1,57 @@
+<UserControl x:Class="Kurs.Cafe.Views.OrderEntryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="24"/>
+            <ColumnDefinition Width="3*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Меню" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <Button DockPanel.Dock="Bottom" Command="{Binding AddDishCommand}" Content="Добавить блюдо"
+                    Margin="0,8,0,0" HorizontalAlignment="Left"/>
+            <DataGrid ItemsSource="{Binding Dishes}" SelectedItem="{Binding SelectedDish}"
+                      AutomationProperties.Name="Блюда меню">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Блюдо" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Категория" Binding="{Binding Category.Name}" Width="96"/>
+                    <DataGridTextColumn Header="₽" Binding="{Binding Price, StringFormat=N2}" Width="76"
+                                        ElementStyle="{StaticResource Numbers}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <DockPanel Grid.Column="2">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Состав заказа" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <TextBlock Text="Свободный столик"/>
+                <ComboBox ItemsSource="{Binding AvailableTables}" SelectedItem="{Binding SelectedTable}"
+                          DisplayMemberPath="Label" AutomationProperties.Name="Свободный столик"/>
+                <TextBlock Text="Карта гостя"/>
+                <ComboBox ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}"
+                          DisplayMemberPath="Label" AutomationProperties.Name="Карта гостя"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom">
+                <Button Command="{Binding RemoveDishCommand}" Content="Убрать одну порцию"
+                        Margin="0,8,0,0" HorizontalAlignment="Left"/>
+                <DockPanel Margin="0,16,0,8">
+                    <TextBlock Text="{Binding Total, StringFormat={}{0:N2} ₽}" DockPanel.Dock="Right"
+                               Style="{StaticResource Numbers}" FontSize="24" FontWeight="Bold"/>
+                    <TextBlock Text="Итого со скидкой" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Button Command="{Binding SaveOrderCommand}" Content="Сохранить заказ" Style="{StaticResource PrimaryButton}"
+                        HorizontalAlignment="Right"/>
+            </StackPanel>
+            <DataGrid ItemsSource="{Binding Cart}" SelectedItem="{Binding SelectedLine}"
+                      AutomationProperties.Name="Позиции нового заказа">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Блюдо" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="64"
+                                        ElementStyle="{StaticResource Numbers}"/>
+                    <DataGridTextColumn Header="Сумма, ₽" Binding="{Binding Amount, StringFormat=N2}" Width="96"
+                                        ElementStyle="{StaticResource Numbers}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Grid>
+</UserControl>

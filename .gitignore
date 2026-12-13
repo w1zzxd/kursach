@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.dotnet/
+*.user
+*.suo
+/Kursach.zip
+/*.bak
+/*.docx
+/*.pdf
