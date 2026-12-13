@@ -25,6 +25,17 @@
                 <PasswordBox x:Name="PasswordField" MaxLength="128" Margin="0,0,0,12"/>
                 <Button Content="Создать аккаунт" Command="{Binding CreateWaiterCommand}"
                         Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"/>
+                <TextBlock Text="Столики" FontSize="20" FontWeight="SemiBold" Margin="0,20,0,8"/>
+                <Label Target="{Binding ElementName=TableField}" Content="_Столик" Padding="0,0,0,4"/>
+                <ComboBox x:Name="TableField" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}"
+                          DisplayMemberPath="Label"/>
+                <Label Target="{Binding ElementName=WaiterField}" Content="_Официант" Padding="0,0,0,4"/>
+                <ComboBox x:Name="WaiterField" ItemsSource="{Binding WaiterChoices}" SelectedItem="{Binding SelectedWaiter}"
+                          DisplayMemberPath="Name" IsEnabled="{Binding SelectedTable.CanAssign, FallbackValue=False}"/>
+                <Button Content="Сохранить назначение" Command="{Binding AssignTableCommand}"
+                        Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"/>
+                <TextBlock Text="Назначение меняется после освобождения столика." FontSize="12"
+                           TextWrapping="Wrap" Margin="0,6,0,0"/>
                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,16"
                            AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
