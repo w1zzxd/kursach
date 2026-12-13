@@ -211,7 +211,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
             DiscountPercent = customer?.DiscountPercent ?? 0,
             Items = lines.Select(line => new OrderItem
             {
-                DishId = line.DishId, Quantity = line.Quantity, UnitPrice = line.UnitPrice
+                DishId = line.DishId, DishName = line.Name, Quantity = line.Quantity, UnitPrice = line.UnitPrice
             }).ToList()
         };
         bool reserved;

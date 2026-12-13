@@ -65,6 +65,7 @@ public sealed class CafeDbContext(DbContextOptions<CafeDbContext> options) : DbC
         model.Entity<Order>().HasIndex(order => order.CafeTableId).IsUnique()
             .HasFilter("[Status] IN ('New', 'Preparing', 'Served')");
 
+        model.Entity<OrderItem>().Property(item => item.DishName).HasMaxLength(120);
         model.Entity<OrderItem>().Property(item => item.UnitPrice).HasPrecision(12, 2);
         model.Entity<OrderItem>().HasOne(item => item.Dish).WithMany().OnDelete(DeleteBehavior.Restrict);
         model.Entity<OrderItem>().HasIndex(item => new { item.OrderId, item.DishId }).IsUnique();

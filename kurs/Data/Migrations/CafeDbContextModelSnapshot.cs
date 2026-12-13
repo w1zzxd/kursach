@@ -348,6 +348,10 @@ namespace kurs.Data.Migrations
                     b.Property<int>("DishId")
                         .HasColumnType("int");
 
+                    b.Property<string>("DishName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 

@@ -40,7 +40,7 @@
             </ListView.ItemContainerStyle>
             <ListView.View>
                 <GridView>
-                    <GridViewColumn Header="Блюдо" DisplayMemberBinding="{Binding Dish.Name}" Width="240"/>
+                    <GridViewColumn Header="Блюдо" DisplayMemberBinding="{Binding DisplayName}" Width="240"/>
                     <GridViewColumn Header="Кол-во" Width="80">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
