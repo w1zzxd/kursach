@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Security.Cryptography;
 using System.Windows.Input;
 using Kurs.Cafe.Data;
 using Kurs.Cafe.Models;
@@ -86,7 +85,7 @@ public sealed class LoginViewModel : INotifyPropertyChanged
                 select new { employee.Id, employee.FullName, employee.PasswordHash, RoleName = role.Name }
             ).SingleOrDefaultAsync();
 
-            var matches = await Task.Run(() => VerifyPassword(password,
+            var matches = await Task.Run(() => EmployeePassword.Verify(password,
                 account?.PasswordHash ?? CafeInitialData.EmployeePasswordHash));
             if (account is not null && matches)
             {
@@ -106,21 +105,5 @@ public sealed class LoginViewModel : INotifyPropertyChanged
         {
             CanSubmit = true;
         }
-    }
-
-    private static bool VerifyPassword(string password, string storedHash)
-    {
-        if (storedHash.Length != 97 || storedHash[32] != ':')
-            return false;
-
-        Span<byte> salt = stackalloc byte[16];
-        Span<byte> expected = stackalloc byte[32];
-        if (Convert.FromHexString(storedHash.AsSpan(0, 32), salt, out _, out _) != System.Buffers.OperationStatus.Done
-            || Convert.FromHexString(storedHash.AsSpan(33), expected, out _, out _) != System.Buffers.OperationStatus.Done)
-            return false;
-
-        Span<byte> actual = stackalloc byte[32];
-        Rfc2898DeriveBytes.Pbkdf2(password.AsSpan(), salt, actual, 600_000, HashAlgorithmName.SHA256);
-        return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
 }
