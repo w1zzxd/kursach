@@ -7,6 +7,8 @@ public sealed class Order
     public DateTime? AcceptedAtUtc { get; set; }
     public DateTime? ServedAtUtc { get; set; }
     public OrderStatus Status { get; set; }
+    public const int CommentLimit = 300;
+    public string? Comment { get; set; }
     public int EmployeeId { get; set; }
     public Employee Employee { get; set; } = null!;
     public int CafeTableId { get; set; }

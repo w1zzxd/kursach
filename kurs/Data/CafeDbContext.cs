@@ -52,6 +52,7 @@ public sealed class CafeDbContext(DbContextOptions<CafeDbContext> options) : DbC
         model.Entity<Dish>().ToTable(table => table.HasCheckConstraint("CK_Dishes_Price", "[Price] >= 0"));
 
         model.Entity<Order>().Property(order => order.Status).HasConversion<string>().HasMaxLength(16);
+        model.Entity<Order>().Property(order => order.Comment).HasMaxLength(Order.CommentLimit);
         model.Entity<Order>().Property(order => order.DiscountPercent).HasPrecision(5, 2);
         model.Entity<Order>().HasOne(order => order.Employee).WithMany().OnDelete(DeleteBehavior.Restrict);
         model.Entity<Order>().HasOne(order => order.CafeTable).WithMany().OnDelete(DeleteBehavior.Restrict);

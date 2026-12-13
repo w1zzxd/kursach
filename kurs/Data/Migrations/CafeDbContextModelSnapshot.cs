@@ -291,6 +291,10 @@ namespace kurs.Data.Migrations
                     b.Property<int>("CafeTableId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Comment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
