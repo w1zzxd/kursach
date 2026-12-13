@@ -19,6 +19,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     private CustomerChoice? _customer;
     private CartLine? _line;
     private OrderRow? _selectedOrder;
+    private string _orderComment = "";
 
     public CafeViewModel(EmployeeSession session, Action<bool> signOut)
     {
@@ -26,10 +27,10 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         AddDishCommand = new RelayCommand(AddDish, () => !_busy && SelectedDish is not null);
         RemoveDishCommand = new RelayCommand(RemoveDish, () => !_busy && SelectedLine is not null);
         SaveOrderCommand = new RelayCommand(async () => await RunAsync(SaveOrderAsync),
-            () => !_busy && SelectedTable is not null && Cart.Count > 0);
+            () => !_busy && SelectedTable is not null && Cart.Count > 0 && OrderComment.Trim().Length <= Order.CommentLimit);
         RefreshCommand = new RelayCommand(async () => await InitializeAsync(), () => !_busy);
         Menu = new MenuViewModel(session, () => RefreshCommand.Execute(null));
-        SignOutCommand = new RelayCommand(() => signOut(Cart.Count > 0), () => !_busy && Menu.IsIdle);
+        SignOutCommand = new RelayCommand(() => signOut(Cart.Count > 0 || !string.IsNullOrWhiteSpace(OrderComment)), () => !_busy && Menu.IsIdle);
         AdvanceOrderCommand = new RelayCommand(async () => await RunAsync(() => ChangeStatusAsync(false)),
             () => !_busy && SelectedOrder?.CanAdvance == true);
         CancelOrderCommand = new RelayCommand(async () => await RunAsync(() => ChangeStatusAsync(true)),
@@ -57,6 +58,8 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     public ICommand CancelOrderCommand { get; }
     public ICommand ReleaseTableCommand { get; }
 
+    public int CommentLimit => Order.CommentLimit;
+    public string OrderComment { get => _orderComment; set => Set(ref _orderComment, value); }
     public string Message { get => _message; private set => Set(ref _message, value); }
     public Dish? SelectedDish { get => _dish; set => Set(ref _dish, value); }
     public CafeTable? SelectedTable { get => _table; set => Set(ref _table, value); }
@@ -183,6 +186,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         var tableId = SelectedTable!.Id;
         var customer = SelectedCustomer;
         var lines = Cart;
+        var comment = OrderComment.Trim();
         var dishIds = lines.Select(line => line.DishId).ToArray();
         var availableCount = await db.Dishes.CountAsync(dish => dishIds.Contains(dish.Id) && dish.IsAvailable);
         if (availableCount != dishIds.Length)
@@ -196,6 +200,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
             EmployeeId = Session.Id,
             CafeTableId = tableId,
             CustomerId = customer?.Id,
+            Comment = comment.Length == 0 ? null : comment,
             DiscountPercent = customer?.DiscountPercent ?? 0,
             Items = lines.Select(line => new OrderItem
             {
@@ -229,6 +234,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         }
 
         SetCart([]);
+        OrderComment = "";
         SelectedCustomer = Customers[0];
         Message = $"Заказ №{order.Id} сохранён.";
         await LoadAsync(db);

@@ -30,6 +30,10 @@
                 <TextBlock Text="Карта гостя"/>
                 <ComboBox ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}"
                           DisplayMemberPath="Label" AutomationProperties.Name="Карта гостя"/>
+                <Label Target="{Binding ElementName=OrderCommentField}" Content="_Комментарий" Padding="0,0,0,4"/>
+                <TextBox x:Name="OrderCommentField" Text="{Binding OrderComment, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="{Binding CommentLimit}" TextWrapping="Wrap" AcceptsReturn="True"
+                         Height="56" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10"/>
             </StackPanel>
             <StackPanel DockPanel.Dock="Bottom">
                 <Button Command="{Binding RemoveDishCommand}" Content="Убрать одну порцию"
