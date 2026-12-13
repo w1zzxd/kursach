@@ -11,7 +11,7 @@ public partial class MainWindow : Window
     public MainWindow(EmployeeSession session)
     {
         InitializeComponent();
-        var viewModel = new CafeViewModel(session, SignOut, StaffPanel.ReadPassword, StaffPanel.ClearPassword);
+        var viewModel = new CafeViewModel(session, SignOut, StaffPanel.ReadPassword, StaffPanel.ClearPassword, ShowReceipt);
         DataContext = viewModel;
         var orderTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         orderTimer.Tick += async (_, _) => await viewModel.AdvanceDueOrdersAsync();
@@ -23,6 +23,8 @@ public partial class MainWindow : Window
                 orderTimer.Start();
         };
     }
+
+    private void ShowReceipt(OrderReceipt receipt) => new ReceiptWindow(receipt) { Owner = this }.ShowDialog();
 
     private void SignOut(bool hasUnsavedOrder)
     {

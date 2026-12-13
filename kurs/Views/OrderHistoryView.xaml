@@ -24,6 +24,7 @@
         </DataGrid>
         <DockPanel Grid.Row="1" Margin="0,16,0,8">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Чек" Command="{Binding ShowReceiptCommand}" Margin="0,0,8,0"/>
                 <Button Content="Отменить заказ" Command="{Binding CancelOrderCommand}" Margin="0,0,8,0"/>
                 <Button Content="{Binding SelectedOrder.NextAction, FallbackValue=Изменить статус}"
                         Command="{Binding AdvanceOrderCommand}" Style="{StaticResource PrimaryButton}"/>

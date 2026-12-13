@@ -22,7 +22,8 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     private string _orderComment = "";
 
     public CafeViewModel(EmployeeSession session, Action<bool> signOut,
-        Func<string>? readStaffPassword = null, Action? clearStaffPassword = null)
+        Func<string>? readStaffPassword = null, Action? clearStaffPassword = null,
+        Action<OrderReceipt>? showReceipt = null)
     {
         Session = session;
         AddDishCommand = new RelayCommand(AddDish, () => !_busy && SelectedDish is not null);
@@ -35,6 +36,8 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         SignOutCommand = new RelayCommand(() => signOut(Cart.Count > 0 || !string.IsNullOrWhiteSpace(OrderComment)), () => !_busy && Menu.IsIdle && Staff.IsIdle);
         AdvanceOrderCommand = new RelayCommand(async () => await RunAsync(() => ChangeStatusAsync(false)),
             () => !_busy && SelectedOrder?.CanAdvance == true);
+        ShowReceiptCommand = new RelayCommand(() => showReceipt?.Invoke(SelectedOrder!.CreateReceipt()),
+            () => !_busy && showReceipt is not null && SelectedOrder?.CanShowReceipt == true);
         CancelOrderCommand = new RelayCommand(async () => await RunAsync(() => ChangeStatusAsync(true)),
             () => !_busy && SelectedOrder?.IsActive == true);
         ReleaseTableCommand = new RelayCommand(async () => await RunAsync(ReleaseTableAsync),
@@ -59,6 +62,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     public ICommand SignOutCommand { get; }
     public ICommand AdvanceOrderCommand { get; }
     public ICommand CancelOrderCommand { get; }
+    public ICommand ShowReceiptCommand { get; }
     public ICommand ReleaseTableCommand { get; }
 
     public int CommentLimit => Order.CommentLimit;
