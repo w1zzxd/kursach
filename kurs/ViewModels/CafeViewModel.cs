@@ -345,6 +345,8 @@ public sealed class OrderRow(Order order)
     public DateTime? AcceptedAtUtc => order.AcceptedAtUtc;
     public DateTime? ServedAtUtc => order.ServedAtUtc;
     public bool CanAdvance => Status == OrderStatus.Preparing;
+    public bool CanShowReceipt => Status is OrderStatus.Served or OrderStatus.Closed;
+    public OrderReceipt CreateReceipt() => new(order);
     public bool IsActive => Status is OrderStatus.New or OrderStatus.Preparing or OrderStatus.Served;
     public string StatusLabel => Status switch
     {
