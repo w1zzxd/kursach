@@ -148,15 +148,19 @@ public sealed class CafeViewModel : INotifyPropertyChanged
 
         var dishes = await db.Dishes.AsNoTracking().Include(dish => dish.Category)
             .Where(dish => dish.IsAvailable).OrderBy(dish => dish.Category.Name).ThenBy(dish => dish.Name).ToListAsync();
-        var availableTables = await db.CafeTables.AsNoTracking().Where(table => table.Status == CafeTable.AvailableStatus
+        var assignedTables = AllowedTables(db).AsNoTracking();
+        var availableTables = await assignedTables.Where(table => table.Status == CafeTable.AvailableStatus
             && !activeTables.Contains(table.Id)).OrderBy(table => table.Number).ToListAsync();
-        var hallTables = await db.CafeTables.AsNoTracking().OrderBy(table => table.Number)
+        var hallTables = await assignedTables.OrderBy(table => table.Number)
             .Select(table => new HallTableRow(table.Id, table.Number, table.Capacity, table.Status,
-                activeTables.Contains(table.Id),
+                activeTables.Contains(table.Id), table.Waiter == null ? "—" : table.Waiter.FullName,
                 db.Orders.Where(order => order.CafeTableId == table.Id).Max(order => (int?)order.Id))).ToListAsync();
         var customers = await db.Customers.AsNoTracking().OrderBy(customer => customer.FullName).ToListAsync();
         var orders = await db.Orders.AsNoTracking().Include(order => order.CafeTable).Include(order => order.Employee)
             .Include(order => order.Items).ThenInclude(item => item.Dish)
+            .Where(order => Session.CanManageMenu || order.EmployeeId == Session.Id
+                || (order.CafeTable.WaiterId == Session.Id
+                    && order.Status != OrderStatus.Closed && order.Status != OrderStatus.Cancelled))
             .OrderByDescending(order => order.Id).ToListAsync();
 
         var dishId = SelectedDish?.Id;
@@ -214,7 +218,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         await using (var transaction = await db.Database.BeginTransactionAsync())
         {
             var activeTables = ActiveTableIds(db);
-            reserved = await db.CafeTables
+            reserved = await AllowedTables(db)
                 .Where(table => table.Id == tableId && table.Status == CafeTable.AvailableStatus
                     && !activeTables.Contains(table.Id))
                 .ExecuteUpdateAsync(setters => setters.SetProperty(table => table.Status, CafeTable.OccupiedStatus)) == 1;
@@ -232,7 +236,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         if (!reserved)
         {
             await LoadAsync(db);
-            Message = "Этот столик уже занят. Выберите другой.";
+            Message = "Столик занят или передан другому официанту. Выберите другой.";
             return;
         }
 
@@ -248,7 +252,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         var selected = SelectedHallTable!;
         await using var db = CafeDbContext.Create();
         var activeTables = ActiveTableIds(db);
-        var updated = await db.CafeTables
+        var updated = await AllowedTables(db)
             .Where(table => table.Id == selected.Id && table.Status == CafeTable.OccupiedStatus
                 && !activeTables.Contains(table.Id)
                 && db.Orders.Where(order => order.CafeTableId == table.Id).Max(order => (int?)order.Id)
@@ -257,6 +261,9 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         await LoadAsync(db);
         Message = updated == 1 ? $"Столик №{selected.Number} свободен." : "Статус столика изменился. Список обновлён.";
     }
+
+    private IQueryable<CafeTable> AllowedTables(CafeDbContext db) =>
+        db.CafeTables.Where(table => Session.CanManageMenu || table.WaiterId == Session.Id);
 
     private static IQueryable<int> ActiveTableIds(CafeDbContext db) =>
         db.Orders.Where(order => order.Status != OrderStatus.Closed && order.Status != OrderStatus.Cancelled)
@@ -268,7 +275,9 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         var next = cancel ? OrderStatus.Cancelled : OrderStatus.Served;
         var servedAt = next == OrderStatus.Served ? DateTime.UtcNow : row.ServedAtUtc;
         await using var db = CafeDbContext.Create();
-        var updated = await db.Orders.Where(order => order.Id == row.Id && order.Status == row.Status)
+        var allowedTables = AllowedTables(db);
+        var updated = await db.Orders.Where(order => order.Id == row.Id && order.Status == row.Status
+            && allowedTables.Any(table => table.Id == order.CafeTableId))
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(order => order.Status, next)
                 .SetProperty(order => order.ServedAtUtc, servedAt));
@@ -316,7 +325,7 @@ public sealed record CartLine(int DishId, string Name, decimal UnitPrice, int Qu
 
 public sealed record CustomerChoice(int? Id, string Label, decimal DiscountPercent);
 
-public sealed record HallTableRow(int Id, int Number, int Capacity, string Status, bool HasActiveOrder, int? LatestOrderId)
+public sealed record HallTableRow(int Id, int Number, int Capacity, string Status, bool HasActiveOrder, string WaiterName, int? LatestOrderId)
 {
     public bool CanRelease => Status == CafeTable.OccupiedStatus && !HasActiveOrder;
     public string StatusLabel => HasActiveOrder ? "Занят · заказ открыт"

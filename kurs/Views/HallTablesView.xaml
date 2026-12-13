@@ -18,7 +18,8 @@
                 <GridView>
                     <GridViewColumn Header="Стол №" Width="104" DisplayMemberBinding="{Binding Number}"/>
                     <GridViewColumn Header="Мест" Width="88" DisplayMemberBinding="{Binding Capacity}"/>
-                    <GridViewColumn Header="Статус" Width="256" DisplayMemberBinding="{Binding StatusLabel}"/>
+                    <GridViewColumn Header="Статус" Width="190" DisplayMemberBinding="{Binding StatusLabel}"/>
+                    <GridViewColumn Header="Официант" Width="220" DisplayMemberBinding="{Binding WaiterName}"/>
                 </GridView>
             </ListView.View>
         </ListView>
