@@ -1,8 +1,12 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
+using System.Printing;
 using System.Windows.Media;
 using Kurs.Cafe.Models;
+using Kurs.Cafe.ViewModels;
 
 namespace Kurs.Cafe.Views;
 
@@ -10,10 +14,34 @@ public partial class ReceiptWindow : Window
 {
     private static readonly CultureInfo ReceiptCulture = CultureInfo.GetCultureInfo("ru-RU");
 
+    public ICommand PrintReceiptCommand { get; }
+
     public ReceiptWindow(OrderReceipt receipt)
     {
         InitializeComponent();
         Preview.Document = CreateDocument(receipt);
+        PrintReceiptCommand = new RelayCommand(() => PrintReceipt(receipt));
+        DataContext = this;
+    }
+
+    private void PrintReceipt(OrderReceipt receipt)
+    {
+        try
+        {
+            var dialog = new PrintDialog();
+            if (dialog.ShowDialog() != true)
+                return;
+
+            var document = CreateDocument(receipt);
+            var paginator = ((IDocumentPaginatorSource)document).DocumentPaginator;
+            paginator.PageSize = new Size(dialog.PrintableAreaWidth, dialog.PrintableAreaHeight);
+            dialog.PrintDocument(paginator, $"Чек заказа №{receipt.Number}");
+        }
+        catch (PrintSystemException)
+        {
+            MessageBox.Show(this, "Проверьте принтер и попробуйте ещё раз.", "Печать чека",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private static FlowDocument CreateDocument(OrderReceipt receipt)

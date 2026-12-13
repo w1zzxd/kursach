@@ -6,7 +6,8 @@
         Background="{StaticResource CanvasBrush}" Foreground="{StaticResource InkBrush}">
     <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Закрыть" IsCancel="True"/>
+            <Button Content="Закрыть" IsCancel="True" Margin="0,0,8,0"/>
+            <Button Content="Печать" Command="{Binding PrintReceiptCommand}" Style="{StaticResource PrimaryButton}"/>
         </StackPanel>
         <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
             <FlowDocumentScrollViewer x:Name="Preview" IsToolBarVisible="False"
