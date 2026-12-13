@@ -19,7 +19,8 @@
                     <DataGridTextColumn Header="Категория" Binding="{Binding Category.Name}" Width="*"/>
                     <DataGridTextColumn Header="₽" Binding="{Binding Price, StringFormat=N2}" Width="80"
                                         ElementStyle="{StaticResource Numbers}"/>
-                    <DataGridCheckBoxColumn Header="В продаже" Binding="{Binding IsAvailable}" Width="90"/>
+                    <DataGridCheckBoxColumn Header="В продаже" Binding="{Binding IsAvailable}" Width="96"
+                                            ElementStyle="{StaticResource TableCheckBox}"/>
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
