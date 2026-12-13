@@ -31,7 +31,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
             () => !_busy && SelectedTable is not null && Cart.Count > 0 && OrderComment.Trim().Length <= Order.CommentLimit);
         RefreshCommand = new RelayCommand(async () => await InitializeAsync(), () => !_busy);
         Menu = new MenuViewModel(session, () => RefreshCommand.Execute(null));
-        Staff = new StaffViewModel(session, readStaffPassword ?? (() => ""), clearStaffPassword ?? (() => { }));
+        Staff = new StaffViewModel(session, readStaffPassword ?? (() => ""), clearStaffPassword ?? (() => { }), () => RefreshCommand.Execute(null));
         SignOutCommand = new RelayCommand(() => signOut(Cart.Count > 0 || !string.IsNullOrWhiteSpace(OrderComment)), () => !_busy && Menu.IsIdle && Staff.IsIdle);
         AdvanceOrderCommand = new RelayCommand(async () => await RunAsync(() => ChangeStatusAsync(false)),
             () => !_busy && SelectedOrder?.CanAdvance == true);
