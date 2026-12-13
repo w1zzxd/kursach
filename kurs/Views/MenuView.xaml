@@ -25,7 +25,7 @@
             </DataGrid>
         </DockPanel>
         <StackPanel Grid.Column="2" IsEnabled="{Binding IsIdle}">
-            <TextBlock Text="Карточка блюда" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <TextBlock Text="Редактирование блюда" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
             <Button Content="Новое блюдо" Command="{Binding NewDishCommand}" HorizontalAlignment="Left"
                     Margin="0,0,0,16"/>
             <Label Content="_Название" Target="{Binding ElementName=DishName}" Padding="0,0,0,4"/>

@@ -4,10 +4,10 @@
         Title="Вход в заказы кафе" Width="448" SizeToContent="Height" ResizeMode="NoResize"
         Background="{StaticResource CanvasBrush}" Foreground="{StaticResource InkBrush}"
         FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
-    <Border Padding="24" Margin="24" CornerRadius="4" BorderThickness="1"
+    <Border Padding="24" Margin="24" CornerRadius="8" BorderThickness="1"
             BorderBrush="{StaticResource LineBrush}" Background="{StaticResource SurfaceBrush}">
         <StackPanel>
-            <TextBlock Text="Вход сотрудника" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,16"/>
+            <TextBlock Text="Вход в кафе" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16"/>
             <StackPanel IsEnabled="{Binding CanSubmit}">
                 <Label Target="{Binding ElementName=LoginField}" Content="_Логин" Padding="0,0,0,4"/>
                 <TextBox x:Name="LoginField" Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}"
@@ -15,7 +15,7 @@
                 <Label Target="{Binding ElementName=PasswordField}" Content="_Пароль" Padding="0,0,0,4"/>
                 <PasswordBox x:Name="PasswordField" MaxLength="256" MinHeight="32" Padding="8,4"/>
                 <Button Content="Войти" IsDefault="True" Command="{Binding SignInCommand}" Style="{StaticResource PrimaryButton}"
-                        Margin="0,16,0,0" HorizontalAlignment="Left"/>
+                        Margin="0,16,0,0" HorizontalAlignment="Stretch"/>
             </StackPanel>
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" MinHeight="24" Margin="0,8,0,0"
                        AutomationProperties.LiveSetting="Polite"/>

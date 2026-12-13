@@ -4,7 +4,7 @@
     <DockPanel Margin="24">
         <TextBlock DockPanel.Dock="Top" Text="Столики" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
         <Button DockPanel.Dock="Bottom" Margin="0,16,0,0" HorizontalAlignment="Right"
-                Content="Отметить свободным" Command="{Binding ReleaseTableCommand}"
+                Content="Освободить столик" Command="{Binding ReleaseTableCommand}"
                 Style="{StaticResource PrimaryButton}"/>
         <ListView ItemsSource="{Binding HallTables}" SelectedItem="{Binding SelectedHallTable}"
                   AutomationProperties.Name="Столики кафе"

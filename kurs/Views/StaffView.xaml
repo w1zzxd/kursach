@@ -8,23 +8,18 @@
             <ColumnDefinition Width="24"/>
             <ColumnDefinition Width="2*"/>
         </Grid.ColumnDefinitions>
-        <DataGrid ItemsSource="{Binding Waiters}" AutomationProperties.Name="Официанты">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <DataGrid ItemsSource="{Binding Waiters}" AutomationProperties.Name="Официанты">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Официант" Binding="{Binding FullName}" Width="2*"/>
                 <DataGridTextColumn Header="Логин" Binding="{Binding Login}" Width="*"/>
             </DataGrid.Columns>
-        </DataGrid>
-        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-                <TextBlock Text="Новый официант" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                <Label Target="{Binding ElementName=NameField}" Content="_Имя" Padding="0,0,0,4"/>
-                <TextBox x:Name="NameField" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" Margin="0,0,0,8"/>
-                <Label Target="{Binding ElementName=LoginField}" Content="_Логин" Padding="0,0,0,4"/>
-                <TextBox x:Name="LoginField" Text="{Binding NewLogin, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,0,0,8"/>
-                <Label Target="{Binding ElementName=PasswordField}" Content="_Пароль" Padding="0,0,0,4"/>
-                <PasswordBox x:Name="PasswordField" MaxLength="128" Margin="0,0,0,12"/>
-                <Button Content="Создать аккаунт" Command="{Binding CreateWaiterCommand}"
-                        Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"/>
+            </DataGrid>
+            <StackPanel Grid.Row="1">
                 <TextBlock Text="Столики" FontSize="20" FontWeight="SemiBold" Margin="0,20,0,8"/>
                 <Label Target="{Binding ElementName=TableField}" Content="_Столик" Padding="0,0,0,4"/>
                 <ComboBox x:Name="TableField" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}"
@@ -36,7 +31,20 @@
                         Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"/>
                 <TextBlock Text="Назначение меняется после освобождения столика." FontSize="12"
                            TextWrapping="Wrap" Margin="0,6,0,0"/>
-                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,16"
+            </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Новый официант" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                <Label Target="{Binding ElementName=NameField}" Content="_Имя" Padding="0,0,0,4"/>
+                <TextBox x:Name="NameField" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" MaxLength="150" Margin="0,0,0,8"/>
+                <Label Target="{Binding ElementName=LoginField}" Content="_Логин" Padding="0,0,0,4"/>
+                <TextBox x:Name="LoginField" Text="{Binding NewLogin, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,0,0,8"/>
+                <Label Target="{Binding ElementName=PasswordField}" Content="_Пароль" Padding="0,0,0,4"/>
+                <PasswordBox x:Name="PasswordField" MaxLength="128" Margin="0,0,0,12"/>
+                <Button Content="Создать аккаунт" Command="{Binding CreateWaiterCommand}"
+                        Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"/>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0"
                            AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
         </ScrollViewer>

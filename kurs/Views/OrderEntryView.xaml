@@ -23,7 +23,7 @@
         </DockPanel>
         <DockPanel Grid.Column="2">
             <StackPanel DockPanel.Dock="Top">
-                <TextBlock Text="Состав заказа" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <TextBlock Text="Заказ" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <TextBlock Text="Свободный столик"/>
                 <ComboBox ItemsSource="{Binding AvailableTables}" SelectedItem="{Binding SelectedTable}"
                           DisplayMemberPath="Label" AutomationProperties.Name="Свободный столик"/>
@@ -36,12 +36,12 @@
                          Height="56" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10"/>
             </StackPanel>
             <StackPanel DockPanel.Dock="Bottom">
-                <Button Command="{Binding RemoveDishCommand}" Content="Убрать одну порцию"
+                <Button Command="{Binding RemoveDishCommand}" Content="Убрать порцию"
                         Margin="0,8,0,0" HorizontalAlignment="Left"/>
                 <DockPanel Margin="0,16,0,8">
                     <TextBlock Text="{Binding Total, StringFormat={}{0:N2} ₽}" DockPanel.Dock="Right"
                                Style="{StaticResource Numbers}" FontSize="24" FontWeight="Bold"/>
-                    <TextBlock Text="Итого со скидкой" VerticalAlignment="Center"/>
+                    <TextBlock Text="Итого" VerticalAlignment="Center"/>
                 </DockPanel>
                 <Button Command="{Binding SaveOrderCommand}" Content="Сохранить заказ" Style="{StaticResource PrimaryButton}"
                         HorizontalAlignment="Right"/>

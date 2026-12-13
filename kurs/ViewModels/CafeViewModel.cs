@@ -332,7 +332,7 @@ public sealed record CustomerChoice(int? Id, string Label, decimal DiscountPerce
 public sealed record HallTableRow(int Id, int Number, int Capacity, string Status, bool HasActiveOrder, string WaiterName, int? LatestOrderId)
 {
     public bool CanRelease => Status == CafeTable.OccupiedStatus && !HasActiveOrder;
-    public string StatusLabel => HasActiveOrder ? "Занят · заказ открыт"
+    public string StatusLabel => HasActiveOrder ? "Занят, есть заказ"
         : Status == CafeTable.AvailableStatus ? "Свободен" : Status;
 }
 
@@ -360,12 +360,5 @@ public sealed class OrderRow(Order order)
         OrderStatus.Closed => "Закрыт",
         OrderStatus.Cancelled => "Отменён",
         _ => ""
-    };
-    public string NextAction => Status switch
-    {
-        OrderStatus.New => "Передастся автоматически",
-        OrderStatus.Preparing => "Отметить подачу",
-        OrderStatus.Served => "Закроется автоматически",
-        _ => "Изменить статус"
     };
 }

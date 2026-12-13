@@ -26,7 +26,7 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Чек" Command="{Binding ShowReceiptCommand}" Margin="0,0,8,0"/>
                 <Button Content="Отменить заказ" Command="{Binding CancelOrderCommand}" Margin="0,0,8,0"/>
-                <Button Content="{Binding SelectedOrder.NextAction, FallbackValue=Изменить статус}"
+                <Button Content="Отметить подачу"
                         Command="{Binding AdvanceOrderCommand}" Style="{StaticResource PrimaryButton}"/>
             </StackPanel>
             <TextBlock Text="Позиции заказа" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
