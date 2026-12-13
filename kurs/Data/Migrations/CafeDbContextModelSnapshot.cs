@@ -41,10 +41,15 @@ namespace kurs.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
 
+                    b.Property<int?>("WaiterId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Number")
                         .IsUnique();
+
+                    b.HasIndex("WaiterId");
 
                     b.ToTable("CafeTables", t =>
                         {
@@ -392,6 +397,16 @@ namespace kurs.Data.Migrations
                             Id = 1,
                             Name = "Официант"
                         });
+                });
+
+            modelBuilder.Entity("Kurs.Cafe.Models.CafeTable", b =>
+                {
+                    b.HasOne("Kurs.Cafe.Models.Employee", "Waiter")
+                        .WithMany()
+                        .HasForeignKey("WaiterId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Waiter");
                 });
 
             modelBuilder.Entity("Kurs.Cafe.Models.Dish", b =>

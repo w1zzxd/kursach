@@ -36,6 +36,8 @@ public sealed class CafeDbContext(DbContextOptions<CafeDbContext> options) : DbC
             .OnDelete(DeleteBehavior.Restrict);
 
         model.Entity<CafeTable>().HasIndex(table => table.Number).IsUnique();
+        model.Entity<CafeTable>().HasOne(table => table.Waiter).WithMany()
+            .HasForeignKey(table => table.WaiterId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<CafeTable>().Property(table => table.Status).HasMaxLength(32);
         model.Entity<CafeTable>().ToTable(table => table.HasCheckConstraint(
             "CK_CafeTables_Capacity", "[Capacity] > 0 AND [Number] > 0"));
