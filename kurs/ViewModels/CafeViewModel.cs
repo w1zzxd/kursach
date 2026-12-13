@@ -326,6 +326,7 @@ public sealed class OrderRow(Order order)
     public DateTime CreatedAt => order.CreatedAt;
     public int TableNumber => order.CafeTable.Number;
     public string EmployeeName => order.Employee.FullName;
+    public string? Comment => order.Comment;
     public decimal Total => order.Total;
     public IReadOnlyList<OrderItem> Items => order.Items;
     public OrderStatus Status => order.Status;

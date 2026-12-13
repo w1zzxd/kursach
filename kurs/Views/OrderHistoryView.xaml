@@ -6,6 +6,7 @@
             <RowDefinition Height="3*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="2*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <DataGrid ItemsSource="{Binding Orders}" SelectedItem="{Binding SelectedOrder}"
                   AutomationProperties.Name="Сохранённые заказы">
@@ -64,5 +65,8 @@
                 </GridView>
             </ListView.View>
         </ListView>
+        <TextBlock Grid.Row="3" Text="{Binding SelectedOrder.Comment}" TextWrapping="Wrap"
+                   Margin="0,8,0,0" MaxHeight="60" TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding SelectedOrder.Comment}" AutomationProperties.Name="Комментарий к заказу"/>
     </Grid>
 </UserControl>
