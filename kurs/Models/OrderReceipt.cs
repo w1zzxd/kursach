@@ -6,6 +6,7 @@ public sealed class OrderReceipt(Order order)
     public DateTime CreatedAt { get; } = order.CreatedAt;
     public int TableNumber { get; } = order.CafeTable.Number;
     public string EmployeeName { get; } = order.Employee.FullName;
+    public string? Comment { get; } = order.Comment;
     public IReadOnlyList<ReceiptLine> Lines { get; } = order.Items.OrderBy(item => item.Id)
         .Select(item => new ReceiptLine(item.DisplayName, item.Quantity, item.UnitPrice)).ToArray();
     public decimal DiscountPercent { get; } = order.DiscountPercent;

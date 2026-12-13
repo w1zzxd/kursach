@@ -19,8 +19,16 @@
                     <DataGridTextColumn Header="Категория" Binding="{Binding Category.Name}" Width="*"/>
                     <DataGridTextColumn Header="₽" Binding="{Binding Price, StringFormat=N2}" Width="80"
                                         ElementStyle="{StaticResource Numbers}"/>
-                    <DataGridCheckBoxColumn Header="В продаже" Binding="{Binding IsAvailable}" Width="96"
-                                            ElementStyle="{StaticResource TableCheckBox}"/>
+                    <DataGridTemplateColumn Header="В продаже" Width="96" SortMemberPath="IsAvailable">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsAvailable, Mode=OneWay}" HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" AutomationProperties.Name="В продаже"
+                                          Command="{Binding DataContext.ToggleAvailabilityCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                          CommandParameter="{Binding}" Click="KeepSavedAvailability"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
@@ -37,7 +45,7 @@
             <Label Content="_Цена, ₽" Target="{Binding ElementName=DishPrice}" Padding="0,0,0,4"/>
             <TextBox x:Name="DishPrice" Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}"
                      MaxLength="16" MinHeight="32" Padding="8,4" FontFamily="Consolas" Margin="0,0,0,8"/>
-            <CheckBox Content="Доступно для заказа" IsChecked="{Binding IsAvailable}" Margin="0,0,0,16"/>
+
             <Button Content="Сохранить блюдо" Command="{Binding SaveDishCommand}"
                     Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"/>
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0"

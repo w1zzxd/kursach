@@ -56,6 +56,9 @@ public partial class ReceiptWindow : Window
         document.Blocks.Add(new Paragraph(new Bold(new Run($"Чек заказа №{receipt.Number}"))) { FontSize = 23 });
         document.Blocks.Add(new Paragraph(new Run(
             $"{receipt.CreatedAt.ToString("g", ReceiptCulture)}\nСтолик №{receipt.TableNumber}\nСотрудник: {receipt.EmployeeName}")));
+        if (!string.IsNullOrWhiteSpace(receipt.Comment))
+            document.Blocks.Add(new Paragraph(new Run($"Комментарий: {receipt.Comment}")));
+
         var table = new Table { CellSpacing = 0 };
         table.Columns.Add(new TableColumn { Width = new GridLength(5, GridUnitType.Star) });
         table.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });

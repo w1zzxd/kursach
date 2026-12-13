@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using Kurs.Cafe.ViewModels;
 
@@ -13,5 +14,11 @@ public partial class MenuView : UserControl
             if (DataContext is MenuViewModel menu && menu.Categories.Count == 0)
                 menu.RefreshCommand.Execute(null);
         };
+    }
+
+    private void KeepSavedAvailability(object sender, RoutedEventArgs args)
+    {
+        if (sender is CheckBox checkBox)
+            checkBox.GetBindingExpression(CheckBox.IsCheckedProperty)?.UpdateTarget();
     }
 }

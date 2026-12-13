@@ -10,9 +10,9 @@
         <DockPanel>
             <TextBlock DockPanel.Dock="Top" Text="Меню" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
             <Button DockPanel.Dock="Bottom" Command="{Binding AddDishCommand}" Content="Добавить блюдо"
-                    Margin="0,8,0,0" HorizontalAlignment="Left"/>
+                    Margin="0,8,0,0" HorizontalAlignment="Right"/>
             <DataGrid ItemsSource="{Binding Dishes}" SelectedItem="{Binding SelectedDish}"
-                      AutomationProperties.Name="Блюда меню">
+                      MouseDoubleClick="AddDishOnDoubleClick" AutomationProperties.Name="Блюда меню">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Блюдо" Binding="{Binding Name}" Width="*"/>
                     <DataGridTextColumn Header="Категория" Binding="{Binding Category.Name}" Width="96"/>
@@ -47,7 +47,7 @@
                         HorizontalAlignment="Right"/>
             </StackPanel>
             <DataGrid ItemsSource="{Binding Cart}" SelectedItem="{Binding SelectedLine}"
-                      AutomationProperties.Name="Позиции нового заказа">
+                      MouseDoubleClick="RemoveDishOnDoubleClick" AutomationProperties.Name="Позиции нового заказа">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Блюдо" Binding="{Binding Name}" Width="*"/>
                     <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="64"

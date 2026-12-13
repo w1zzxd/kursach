@@ -16,7 +16,6 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
     private string _name = "";
     private string _price = "";
     private Category? _category;
-    private bool _isAvailable = true;
     private static readonly CultureInfo PriceCulture = CultureInfo.GetCultureInfo("ru-RU");
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -31,11 +30,14 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
         Message = "";
     }), CanEdit);
 
+    public ICommand ToggleAvailabilityCommand => field ??= new RelayCommand(
+        async parameter => await RunAsync(db => ToggleAvailabilityAsync(db, (Dish)parameter!)),
+        parameter => CanEdit() && parameter is Dish);
+
     public string Message { get => _message; private set => Set(ref _message, value); }
     public string Name { get => _name; set => Set(ref _name, value); }
     public string Price { get => _price; set => Set(ref _price, value); }
     public Category? Category { get => _category; set => Set(ref _category, value); }
-    public bool IsAvailable { get => _isAvailable; set => Set(ref _isAvailable, value); }
     public bool IsIdle => !_busy;
 
     public Dish? SelectedDish
@@ -47,7 +49,6 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
             Name = value?.Name ?? "";
             Price = value?.Price.ToString("0.00", PriceCulture) ?? "";
             Category = Categories.FirstOrDefault(category => category.Id == value?.CategoryId);
-            IsAvailable = value?.IsAvailable ?? true;
         }
     }
 
@@ -100,6 +101,21 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
         SelectedDish = Dishes.FirstOrDefault(dish => dish.Id == selectedId);
     }
 
+    private async Task ToggleAvailabilityAsync(CafeDbContext db, Dish dish)
+    {
+        var selectedId = SelectedDish?.Id;
+        var draft = (Name, Price, CategoryId: Category?.Id);
+        var available = !dish.IsAvailable;
+        var updated = await db.Dishes.Where(item => item.Id == dish.Id && item.IsAvailable == dish.IsAvailable)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.IsAvailable, available));
+        await LoadAsync(db, selectedId);
+        Name = draft.Name;
+        Price = draft.Price;
+        Category = Categories.FirstOrDefault(category => category.Id == draft.CategoryId);
+        menuChanged();
+        Message = updated == 0 ? "Список меню обновлён." : available ? "Блюдо в продаже." : "Блюдо снято с продажи.";
+    }
+
     private async Task SaveAsync(CafeDbContext db)
     {
         var name = Name.Trim();
@@ -117,7 +133,7 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
             return;
         }
 
-        var dish = SelectedDish is null ? new Dish { Name = name } : await db.Dishes.FindAsync(SelectedDish.Id);
+        var dish = SelectedDish is null ? new Dish { Name = name, IsAvailable = true } : await db.Dishes.FindAsync(SelectedDish.Id);
         if (dish is null)
         {
             Message = "Блюдо больше не существует. Обновите меню.";
@@ -127,7 +143,6 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
         dish.Name = name;
         dish.CategoryId = Category.Id;
         dish.Price = price;
-        dish.IsAvailable = IsAvailable;
         if (dish.Id == 0)
             db.Dishes.Add(dish);
 
