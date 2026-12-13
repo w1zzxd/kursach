@@ -21,7 +21,8 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     private OrderRow? _selectedOrder;
     private string _orderComment = "";
 
-    public CafeViewModel(EmployeeSession session, Action<bool> signOut)
+    public CafeViewModel(EmployeeSession session, Action<bool> signOut,
+        Func<string>? readStaffPassword = null, Action? clearStaffPassword = null)
     {
         Session = session;
         AddDishCommand = new RelayCommand(AddDish, () => !_busy && SelectedDish is not null);
@@ -30,7 +31,8 @@ public sealed class CafeViewModel : INotifyPropertyChanged
             () => !_busy && SelectedTable is not null && Cart.Count > 0 && OrderComment.Trim().Length <= Order.CommentLimit);
         RefreshCommand = new RelayCommand(async () => await InitializeAsync(), () => !_busy);
         Menu = new MenuViewModel(session, () => RefreshCommand.Execute(null));
-        SignOutCommand = new RelayCommand(() => signOut(Cart.Count > 0 || !string.IsNullOrWhiteSpace(OrderComment)), () => !_busy && Menu.IsIdle);
+        Staff = new StaffViewModel(session, readStaffPassword ?? (() => ""), clearStaffPassword ?? (() => { }));
+        SignOutCommand = new RelayCommand(() => signOut(Cart.Count > 0 || !string.IsNullOrWhiteSpace(OrderComment)), () => !_busy && Menu.IsIdle && Staff.IsIdle);
         AdvanceOrderCommand = new RelayCommand(async () => await RunAsync(() => ChangeStatusAsync(false)),
             () => !_busy && SelectedOrder?.CanAdvance == true);
         CancelOrderCommand = new RelayCommand(async () => await RunAsync(() => ChangeStatusAsync(true)),
@@ -46,6 +48,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     public IReadOnlyList<CustomerChoice> Customers { get; private set; } = [];
     public EmployeeSession Session { get; }
     public MenuViewModel Menu { get; }
+    public StaffViewModel Staff { get; }
     public bool IsIdle => !_busy;
     public IReadOnlyList<OrderRow> Orders { get; private set; } = [];
     public IReadOnlyList<CartLine> Cart { get; private set; } = [];

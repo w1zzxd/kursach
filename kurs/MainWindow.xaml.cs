@@ -11,7 +11,7 @@ public partial class MainWindow : Window
     public MainWindow(EmployeeSession session)
     {
         InitializeComponent();
-        var viewModel = new CafeViewModel(session, SignOut);
+        var viewModel = new CafeViewModel(session, SignOut, StaffPanel.ReadPassword, StaffPanel.ClearPassword);
         DataContext = viewModel;
         var orderTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         orderTimer.Tick += async (_, _) => await viewModel.AdvanceDueOrdersAsync();

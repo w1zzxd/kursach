@@ -36,6 +36,9 @@
                      Visibility="{Binding Session.CanManageMenu, Converter={StaticResource RoleVisibility}}">
                 <views:MenuView DataContext="{Binding Menu}"/>
             </TabItem>
+            <TabItem Header="Сотрудники" Visibility="{Binding Session.CanManageMenu, Converter={StaticResource RoleVisibility}}">
+                <views:StaffView x:Name="StaffPanel" DataContext="{Binding Staff}"/>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>
