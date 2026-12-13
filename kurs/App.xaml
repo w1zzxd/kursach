@@ -3,24 +3,33 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="Views/LoginWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="CanvasBrush" Color="#F7F6F2"/>
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#FCFBF8"/>
-        <SolidColorBrush x:Key="InkBrush" Color="#222922"/>
-        <SolidColorBrush x:Key="LineBrush" Color="#DCDDD4"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#25634A"/>
+        <SolidColorBrush x:Key="CanvasBrush" Color="#F4EEE7"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFCF8"/>
+        <SolidColorBrush x:Key="InkBrush" Color="#2F2520"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#DED1C6"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#8B3E2F"/>
+        <SolidColorBrush x:Key="HeaderBrush" Color="#302421"/>
+        <SolidColorBrush x:Key="HeaderTextBrush" Color="#FFF6F0"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#66554C"/>
+        <SolidColorBrush x:Key="FieldBrush" Color="#FFFEFC"/>
+        <SolidColorBrush x:Key="SelectedBrush" Color="#F3DFD6"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#F7EEE7"/>
         <Style TargetType="Button">
-            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Padding" Value="14,8"/>
             <Setter Property="MinHeight" Value="36"/>
-        </Style>
-        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Fill" CornerRadius="4" Background="{TemplateBinding Background}"
+                        <Border x:Name="Fill" CornerRadius="6" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -29,13 +38,22 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Fill" Property="Opacity" Value="0.76"/>
                             </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Fill" Property="BorderBrush" Value="{StaticResource InkBrush}"/>
+                                <Setter TargetName="Fill" Property="BorderThickness" Value="2"/>
+                            </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Fill" Property="Background" Value="#536159"/>
+                                <Setter TargetName="Fill" Property="Opacity" Value="0.55"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
         </Style>
         <Style TargetType="ComboBox">
             <Setter Property="MinHeight" Value="32"/>
