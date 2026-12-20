@@ -11,6 +11,8 @@ public sealed class CafeViewModel : INotifyPropertyChanged
 {
     private static readonly TimeSpan KitchenDelay = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ServedGracePeriod = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(5);
+    private DateTime _nextRefreshUtc;
     private bool _busy = true;
     private string _message = "Подключение к базе данных…";
     private Dish? _dish;
@@ -18,7 +20,10 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     private HallTableRow? _hallTable;
     private CustomerChoice? _customer;
     private CartLine? _line;
+    private IReadOnlyList<OrderRow> _allOrders = [];
     private OrderRow? _selectedOrder;
+    private DateTime? _selectedOrderDate;
+    private OrderHourChoice _selectedOrderHour;
     private string _orderComment = "";
 
     public CafeViewModel(EmployeeSession session, Action<bool> signOut,
@@ -26,6 +31,9 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         Action<OrderReceipt>? showReceipt = null)
     {
         Session = session;
+        OrderHours = [new(null, "Весь день"), .. Enumerable.Range(0, 24)
+            .Select(hour => new OrderHourChoice(hour, $"{hour:00}:00–{hour:00}:59"))];
+        _selectedOrderHour = OrderHours[0];
         AddDishCommand = new RelayCommand(AddDish, () => !_busy && SelectedDish is not null);
         RemoveDishCommand = new RelayCommand(RemoveDish, () => !_busy && SelectedLine is not null);
         SaveOrderCommand = new RelayCommand(async () => await RunAsync(SaveOrderAsync),
@@ -42,6 +50,22 @@ public sealed class CafeViewModel : INotifyPropertyChanged
             () => !_busy && SelectedOrder?.IsActive == true);
         ReleaseTableCommand = new RelayCommand(async () => await RunAsync(ReleaseTableAsync),
             () => !_busy && SelectedHallTable?.CanRelease == true);
+        SelectTodayCommand = new RelayCommand(() =>
+        {
+            _selectedOrderDate = DateTime.Today;
+            _selectedOrderHour = OrderHours[0];
+            Notify(nameof(SelectedOrderDate));
+            Notify(nameof(SelectedOrderHour));
+            ApplyOrderFilter();
+        });
+        ClearOrderFilterCommand = new RelayCommand(() =>
+        {
+            _selectedOrderDate = null;
+            _selectedOrderHour = OrderHours[0];
+            Notify(nameof(SelectedOrderDate));
+            Notify(nameof(SelectedOrderHour));
+            ApplyOrderFilter();
+        }, () => HasOrderFilter);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -54,6 +78,7 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     public StaffViewModel Staff { get; }
     public bool IsIdle => !_busy;
     public IReadOnlyList<OrderRow> Orders { get; private set; } = [];
+    public IReadOnlyList<OrderHourChoice> OrderHours { get; }
     public IReadOnlyList<CartLine> Cart { get; private set; } = [];
     public ICommand AddDishCommand { get; }
     public ICommand RemoveDishCommand { get; }
@@ -64,6 +89,8 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     public ICommand CancelOrderCommand { get; }
     public ICommand ShowReceiptCommand { get; }
     public ICommand ReleaseTableCommand { get; }
+    public ICommand SelectTodayCommand { get; }
+    public ICommand ClearOrderFilterCommand { get; }
 
     public int CommentLimit => Order.CommentLimit;
     public string OrderComment { get => _orderComment; set => Set(ref _orderComment, value); }
@@ -73,6 +100,43 @@ public sealed class CafeViewModel : INotifyPropertyChanged
     public HallTableRow? SelectedHallTable { get => _hallTable; set => Set(ref _hallTable, value); }
     public CartLine? SelectedLine { get => _line; set => Set(ref _line, value); }
     public OrderRow? SelectedOrder { get => _selectedOrder; set => Set(ref _selectedOrder, value); }
+    public bool HasOrderFilter => _selectedOrderDate is not null || _selectedOrderHour.Hour is not null;
+    public string OrderFilterSummary => HasOrderFilter
+        ? $"Показано: {Orders.Count} из {_allOrders.Count}"
+        : $"Всего: {_allOrders.Count}";
+    public string EmptyOrdersMessage => Orders.Count > 0 ? ""
+        : _selectedOrderDate is not null && _selectedOrderHour.Hour is not null ? "За выбранную дату и час заказов нет"
+        : _selectedOrderDate is not null ? "За выбранную дату заказов нет"
+        : _selectedOrderHour.Hour is not null ? "За выбранный час заказов нет"
+        : "Заказов пока нет";
+
+    public DateTime? SelectedOrderDate
+    {
+        get => _selectedOrderDate;
+        set
+        {
+            var date = value?.Date;
+            if (_selectedOrderDate == date)
+                return;
+            _selectedOrderDate = date;
+            Notify(nameof(SelectedOrderDate));
+            ApplyOrderFilter();
+        }
+    }
+
+    public OrderHourChoice SelectedOrderHour
+    {
+        get => _selectedOrderHour;
+        set
+        {
+            var hour = value ?? OrderHours[0];
+            if (_selectedOrderHour == hour)
+                return;
+            _selectedOrderHour = hour;
+            Notify(nameof(SelectedOrderHour));
+            ApplyOrderFilter();
+        }
+    }
     public CustomerChoice? SelectedCustomer
     {
         get => _customer;
@@ -98,11 +162,12 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         var now = DateTime.UtcNow;
         var kitchenCutoff = now - KitchenDelay;
         var closeCutoff = now - ServedGracePeriod;
-        if (_busy || !Orders.Any(order =>
+        if (_busy || (now < _nextRefreshUtc && !_allOrders.Any(order =>
                 (order.Status == OrderStatus.New && order.AcceptedAtUtc <= kitchenCutoff)
-                || (order.Status == OrderStatus.Served && order.ServedAtUtc <= closeCutoff)))
+                || (order.Status == OrderStatus.Served && order.ServedAtUtc <= closeCutoff))))
             return Task.CompletedTask;
 
+        _nextRefreshUtc = now + RefreshInterval;
         return RunAsync(async () =>
         {
             await using var db = CafeDbContext.Create();
@@ -179,17 +244,32 @@ public sealed class CafeViewModel : INotifyPropertyChanged
         HallTables = hallTables;
         Customers = [new(null, "Без карты", 0), .. customers.Select(customer =>
             new CustomerChoice(customer.Id, $"{customer.FullName} · {customer.DiscountPercent:0.##}%", customer.DiscountPercent))];
-        Orders = orders.Select(order => new OrderRow(order)).ToArray();
+        _allOrders = orders.Select(order => new OrderRow(order)).ToArray();
         Notify(nameof(Dishes));
         Notify(nameof(AvailableTables));
         Notify(nameof(HallTables));
         Notify(nameof(Customers));
-        Notify(nameof(Orders));
         SelectedDish = Dishes.FirstOrDefault(dish => dish.Id == dishId);
         SelectedTable = AvailableTables.FirstOrDefault(table => table.Id == tableId);
         SelectedHallTable = HallTables.FirstOrDefault(table => table.Id == hallTableId);
         SelectedCustomer = Customers.FirstOrDefault(customer => customer.Id == customerId) ?? Customers[0];
+        ApplyOrderFilter(orderId);
+        _nextRefreshUtc = DateTime.UtcNow + RefreshInterval;
+    }
+
+    private void ApplyOrderFilter(int? preferredOrderId = null)
+    {
+        var orderId = preferredOrderId ?? SelectedOrder?.Id;
+        Orders = _allOrders.Where(order =>
+                (_selectedOrderDate is null || order.CreatedAt.Date == _selectedOrderDate.Value.Date)
+                && (_selectedOrderHour.Hour is null || order.CreatedAt.Hour == _selectedOrderHour.Hour.Value))
+            .ToArray();
+        Notify(nameof(Orders));
+        Notify(nameof(HasOrderFilter));
+        Notify(nameof(OrderFilterSummary));
+        Notify(nameof(EmptyOrdersMessage));
         SelectedOrder = Orders.FirstOrDefault(order => order.Id == orderId);
+        CommandManager.InvalidateRequerySuggested();
     }
 
     private async Task SaveOrderAsync()
@@ -334,6 +414,8 @@ public sealed record CartLine(int DishId, string Name, decimal UnitPrice, int Qu
 }
 
 public sealed record CustomerChoice(int? Id, string Label, decimal DiscountPercent);
+
+public sealed record OrderHourChoice(int? Hour, string Label);
 
 public sealed record HallTableRow(int Id, int Number, int Capacity, string Status, bool HasActiveOrder, string WaiterName, int? LatestOrderId)
 {

@@ -3,26 +3,48 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="24">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="3*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="2*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <DataGrid ItemsSource="{Binding Orders}" SelectedItem="{Binding SelectedOrder}"
-                  AutomationProperties.Name="Сохранённые заказы">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="64" ElementStyle="{StaticResource Numbers}"/>
-                <DataGridTextColumn Header="Дата и время" Binding="{Binding CreatedAt, StringFormat=g}" Width="2*"
-                                    ElementStyle="{StaticResource Numbers}"/>
-                <DataGridTextColumn Header="Стол" Binding="{Binding TableNumber}" Width="64"
-                                    ElementStyle="{StaticResource Numbers}"/>
-                <DataGridTextColumn Header="Сотрудник" Binding="{Binding EmployeeName}" Width="2*"/>
-                <DataGridTextColumn Header="Статус" Binding="{Binding StatusLabel}" Width="*"/>
-                <DataGridTextColumn Header="Итого, ₽" Binding="{Binding Total, StringFormat=N2}" Width="112"
-                                    ElementStyle="{StaticResource Numbers}"/>
-            </DataGrid.Columns>
-        </DataGrid>
-        <DockPanel Grid.Row="1" Margin="0,16,0,8">
+        <DockPanel Margin="0,0,0,12">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding OrderFilterSummary}"
+                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="Дата" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <DatePicker SelectedDate="{Binding SelectedOrderDate}" SelectedDateFormat="Short"
+                            Width="150" Margin="0,0,12,0" VerticalAlignment="Center"
+                            AutomationProperties.Name="Фильтр по дате"/>
+                <TextBlock Text="Час" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox ItemsSource="{Binding OrderHours}" SelectedItem="{Binding SelectedOrderHour}"
+                          DisplayMemberPath="Label" Width="132" Margin="0,0,10,0" VerticalAlignment="Center"
+                          AutomationProperties.Name="Фильтр по часу"/>
+                <Button Content="Сегодня" Command="{Binding SelectTodayCommand}" Padding="12,6" Margin="0,0,8,0"/>
+                <Button Content="Сбросить" Command="{Binding ClearOrderFilterCommand}" Padding="12,6"/>
+            </WrapPanel>
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <DataGrid ItemsSource="{Binding Orders}" SelectedItem="{Binding SelectedOrder}"
+                      AutomationProperties.Name="Сохранённые заказы">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="64" ElementStyle="{StaticResource Numbers}"/>
+                    <DataGridTextColumn Header="Дата и время" Binding="{Binding CreatedAt, StringFormat=g}" Width="2*"
+                                        ElementStyle="{StaticResource Numbers}"/>
+                    <DataGridTextColumn Header="Стол" Binding="{Binding TableNumber}" Width="64"
+                                        ElementStyle="{StaticResource Numbers}"/>
+                    <DataGridTextColumn Header="Сотрудник" Binding="{Binding EmployeeName}" Width="2*"/>
+                    <DataGridTextColumn Header="Статус" Binding="{Binding StatusLabel}" Width="*"/>
+                    <DataGridTextColumn Header="Итого, ₽" Binding="{Binding Total, StringFormat=N2}" Width="112"
+                                        ElementStyle="{StaticResource Numbers}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="{Binding EmptyOrdersMessage}" Foreground="{StaticResource MutedBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,36,16,0"
+                       IsHitTestVisible="False"/>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="0,16,0,8">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Чек" Command="{Binding ShowReceiptCommand}" Margin="0,0,8,0"/>
                 <Button Content="Отменить заказ" Command="{Binding CancelOrderCommand}" Margin="0,0,8,0"/>
@@ -31,7 +53,7 @@
             </StackPanel>
             <TextBlock Text="Позиции заказа" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
         </DockPanel>
-        <ListView Grid.Row="2" ItemsSource="{Binding SelectedOrder.Items}" AutomationProperties.Name="Позиции заказа"
+        <ListView Grid.Row="3" ItemsSource="{Binding SelectedOrder.Items}" AutomationProperties.Name="Позиции заказа"
                   Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
@@ -66,7 +88,7 @@
                 </GridView>
             </ListView.View>
         </ListView>
-        <TextBlock Grid.Row="3" Text="{Binding SelectedOrder.Comment}" TextWrapping="Wrap"
+        <TextBlock Grid.Row="4" Text="{Binding SelectedOrder.Comment}" TextWrapping="Wrap"
                    Margin="0,8,0,0" MaxHeight="60" TextTrimming="CharacterEllipsis"
                    ToolTip="{Binding SelectedOrder.Comment}" AutomationProperties.Name="Комментарий к заказу"/>
     </Grid>

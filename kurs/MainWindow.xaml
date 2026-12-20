@@ -11,11 +11,7 @@
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="{StaticResource HeaderBrush}" Padding="20,14" Margin="0,0,0,14">
         <DockPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Command="{Binding RefreshCommand}" Content="Обновить"
-                        AutomationProperties.Name="Обновить данные"/>
-                <Button Content="Выйти" Command="{Binding SignOutCommand}" Margin="8,0,0,0"/>
-            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Выйти" Command="{Binding SignOutCommand}" VerticalAlignment="Center"/>
             <StackPanel>
                 <TextBlock Text="Заказы кафе" FontSize="24" FontWeight="SemiBold"
                            Foreground="{StaticResource HeaderTextBrush}"/>

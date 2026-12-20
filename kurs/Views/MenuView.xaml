@@ -8,10 +8,7 @@
             <ColumnDefinition Width="2*"/>
         </Grid.ColumnDefinitions>
         <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <Button DockPanel.Dock="Right" Content="Обновить список" Command="{Binding RefreshCommand}"/>
-                <TextBlock Text="Блюда" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            </DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Блюда" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
             <DataGrid ItemsSource="{Binding Dishes}" SelectedItem="{Binding SelectedDish}"
                       IsEnabled="{Binding IsIdle}" AutomationProperties.Name="Справочник блюд">
                 <DataGrid.Columns>

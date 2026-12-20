@@ -26,7 +26,18 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
     public ICommand SaveDishCommand => field ??= new RelayCommand(async () => await RunAsync(SaveAsync), CanEdit);
     public ICommand RefreshCommand => field ??= new RelayCommand(async () => await RunAsync(async db =>
     {
-        await LoadAsync(db, SelectedDish?.Id);
+        var selected = SelectedDish;
+        var draft = (Name, Price, CategoryId: Category?.Id);
+        var hasDraft = Name != (selected?.Name ?? "")
+            || Price != (selected?.Price.ToString("0.00", PriceCulture) ?? "")
+            || Category?.Id != selected?.CategoryId;
+        await LoadAsync(db, selected?.Id);
+        if (hasDraft && (selected is null || SelectedDish is not null))
+        {
+            Name = draft.Name;
+            Price = draft.Price;
+            Category = Categories.FirstOrDefault(category => category.Id == draft.CategoryId);
+        }
         Message = "";
     }), CanEdit);
 
@@ -136,7 +147,8 @@ public sealed class MenuViewModel(EmployeeSession session, Action menuChanged) :
         var dish = SelectedDish is null ? new Dish { Name = name, IsAvailable = true } : await db.Dishes.FindAsync(SelectedDish.Id);
         if (dish is null)
         {
-            Message = "Блюдо больше не существует. Обновите меню.";
+            await LoadAsync(db, null);
+            Message = "Блюдо больше не существует.";
             return;
         }
 

@@ -11,7 +11,7 @@ public partial class MenuView : UserControl
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            if (DataContext is MenuViewModel menu && menu.Categories.Count == 0)
+            if (DataContext is MenuViewModel menu)
                 menu.RefreshCommand.Execute(null);
         };
     }
